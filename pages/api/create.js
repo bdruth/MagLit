@@ -62,7 +62,7 @@ export default async function handler(req, res) {
           : process.env.SECRET_KEY + password
       ).toString();
 
-      const docRef = setDoc(doc(collection(db, collectionName), slug), {
+      await setDoc(doc(collection(db, collectionName), slug), {
         link: encryptedLink,
         slug: slug,
         protected: !(password === ""),

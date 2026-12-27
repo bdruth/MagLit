@@ -11,7 +11,7 @@ import { useRecoilState } from "recoil";
 import { useState } from "react";
 import { StatusCodes } from "http-status-codes";
 
-const RedirectPage = ({ slug, BASE_URL }) => {
+const RedirectPage = ({ slug, lookupUnavailable }) => {
   const [navbarOpen, setNavbarOpen] = useRecoilState(navbarState);
   const handlers = useSwipeable({
     onSwipedLeft: (e) => {
@@ -25,7 +25,7 @@ const RedirectPage = ({ slug, BASE_URL }) => {
   const handleSubmit = async (e) => {
     e.preventDefault();
 
-    await fetch(BASE_URL + "api/verify", {
+    await fetch("/api/verify", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -77,11 +77,15 @@ const RedirectPage = ({ slug, BASE_URL }) => {
 
       <div className="flex w-full flex-col items-center justify-center gap-y-10">
         <MainLogo />
-        <PasswordForm
-          password={password}
-          setPassword={setPassword}
-          handleSubmit={handleSubmit}
-        />
+        {lookupUnavailable ? (
+          <p role="status">Link lookup is temporarily unavailable.</p>
+        ) : (
+          <PasswordForm
+            password={password}
+            setPassword={setPassword}
+            handleSubmit={handleSubmit}
+          />
+        )}
       </div>
     </div>
   );
@@ -89,67 +93,36 @@ const RedirectPage = ({ slug, BASE_URL }) => {
 
 export default RedirectPage;
 
-export async function getServerSideProps(context) {
-  const slug = context.params.slug;
-  let isProtected = false;
-  let notFound = false;
-  let link = "";
+export async function getServerSideProps({ params, res }) {
+  const { slug } = params;
   const BASE_URL = getBaseUrl();
 
-  await fetch(BASE_URL + "api/verify", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-    },
-    body: JSON.stringify({
-      slug: slug,
-      password: "",
-    }),
-  })
-    .then((response) => {
-      if (!response.ok) {
-        switch (response.status) {
-          case StatusCodes.NOT_FOUND:
-            notFound = true;
-            break;
-          case StatusCodes.UNAUTHORIZED:
-            isProtected = true;
-            break;
-        }
-      } else {
-        return response.json();
-      }
-    })
-    .then((data) => {
-      link = data?.linkData?.link;
-    })
-    .catch((error) => {
-      console.log("🚀 => file: [slug].jsx:137 => error", error);
+  try {
+    const port = Number(process.env.PORT || 3000);
+    const response = await fetch(`http://127.0.0.1:${port}/api/verify`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ slug, password: "" }),
+      signal: AbortSignal.timeout(5000),
     });
 
-  if (notFound) {
-    return {
-      notFound: true,
-    };
+    if (response.status === StatusCodes.NOT_FOUND) return { notFound: true };
+    if (response.status === StatusCodes.UNAUTHORIZED) {
+      return { props: { slug, BASE_URL } };
+    }
+
+    if (response.ok) {
+      const { linkData } = await response.json();
+      if (typeof linkData?.link === "string" && linkData.link.length > 0) {
+        res.setHeader("Cache-Control", "s-maxage=176400");
+        return { redirect: { destination: linkData.link, permanent: false } };
+      }
+    }
+  } catch {
+    // A failed lookup must never become an empty redirect.
   }
 
-  // if link is protected, input password
-  if (isProtected) {
-    context.res.setHeader("Cache-Control", "s-maxage=176400");
-    return {
-      props: {
-        slug,
-        BASE_URL,
-      },
-    };
-  } else {
-    // if link isn't protected, redirect
-    context.res.setHeader("Cache-Control", "s-maxage=176400");
-    return {
-      redirect: {
-        destination: link,
-        permanent: false,
-      },
-    };
-  }
+  res.statusCode = StatusCodes.SERVICE_UNAVAILABLE;
+  res.setHeader("Cache-Control", "no-store");
+  return { props: { slug, BASE_URL, lookupUnavailable: true } };
 }

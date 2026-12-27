@@ -79,10 +79,11 @@ export default async function handler(req, res) {
         linkData: JSON.parse(decryptedLink),
       });
     }
-  } catch (err) {
-    console.log(err);
-    return res
-      .status(StatusCodes.NOT_FOUND)
-      .json({ message: "Network Error, Please try again..." });
+  } catch {
+    console.error("Link lookup failed");
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(StatusCodes.SERVICE_UNAVAILABLE).json({
+      message: "Link lookup is temporarily unavailable",
+    });
   }
 }

@@ -46,13 +46,13 @@ export default function Home({ BASE_URL }) {
   useEffect(() => {
     const linksInStorage = JSON.parse(localStorage.getItem("links")) || [];
     setLinks(linksInStorage);
-  }, [localStorage]);
+  }, [setLinks]);
 
   // !FUNCTIONS
   const generateSlug = async () => {
     let slug = Monkey.word();
     // Create a fetch API post request to /api/available
-    await fetch(BASE_URL + "api/available", {
+    await fetch("/api/available", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -150,7 +150,7 @@ export default function Home({ BASE_URL }) {
 
     const loadingToast = toast.loading("Hold on, lighting up your link...");
 
-    await fetch(BASE_URL + "api/create", {
+    await fetch("/api/create", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -238,6 +238,7 @@ export default function Home({ BASE_URL }) {
       <AnimatePresence exitBeforeEnter>
         {linkSettingsOpen && (
           <LinkOptionsModal
+            BASE_URL={BASE_URL}
             customSlug={customSlug}
             setCustomSlug={setCustomSlug}
             linkSettingsOpen={linkSettingsOpen}
@@ -322,6 +323,6 @@ export default function Home({ BASE_URL }) {
   );
 }
 
-Home.getInitialProps = async (ctx) => {
-  return { BASE_URL: getBaseUrl() };
+export function getServerSideProps() {
+  return { props: { BASE_URL: getBaseUrl() } };
 }
