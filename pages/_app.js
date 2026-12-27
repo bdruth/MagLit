@@ -5,7 +5,6 @@ import { RecoilRoot } from "recoil";
 import dynamic from "next/dynamic";
 import "../styles/globals.css";
 import Head from "next/head";
-import { BASE_URL } from "../utils/config";
 
 const CounterAnalytics = dynamic(
   () => import("../components/CounterAnalytics"),
@@ -15,6 +14,7 @@ const CounterAnalytics = dynamic(
 );
 
 function MyApp({ Component, pageProps }) {
+  const BASE_URL = pageProps.BASE_URL || "/";
   return (
     <>
       <Head>
@@ -32,7 +32,6 @@ function MyApp({ Component, pageProps }) {
         <meta name="mobile-web-app-capable" content="yes" />
         <meta property="og:url" content={BASE_URL} />
         <meta property="og:type" content="website" />
-        <meta property="og:image" content={BASE_URL + "og-image.jpg"} />
         <meta property="og:image" content={BASE_URL + "og-image.jpg"} />
         <meta name="twitter:card" content="summary" />
         <meta

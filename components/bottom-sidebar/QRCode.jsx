@@ -1,11 +1,10 @@
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useRef } from "react";
 import QRCodeStyling from "qr-code-styling";
-import { BASE_URL } from "../../utils/config";
 
 const qrCode = new QRCodeStyling({
   width: 200,
   height: 200,
-  image: BASE_URL + "fire.png",
+  image: "/fire.png",
   dotsOptions: {
     color: "#1c1917",
     type: "rounded",
@@ -16,8 +15,9 @@ const qrCode = new QRCodeStyling({
   },
 });
 
+const fileExt = "png";
+
 const QRCode = ({ qrCodeLink, instantDownload }) => {
-  const [fileExt, setFileExt] = useState("png");
   const ref = useRef(null);
 
   useEffect(() => {
@@ -35,7 +35,7 @@ const QRCode = ({ qrCodeLink, instantDownload }) => {
         name: qrCodeLink.split("/")[3],
       });
     }
-  }, [qrCodeLink]);
+  }, [qrCodeLink, instantDownload]);
 
   const onDownloadClick = () => {
     qrCode.download({

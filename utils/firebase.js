@@ -1,4 +1,4 @@
-import { getFirestore } from "firebase/firestore";
+import { connectFirestoreEmulator, getFirestore } from "firebase/firestore";
 import { initializeApp } from "firebase/app";
 
 const firebaseApp = initializeApp({
@@ -11,4 +11,14 @@ const firebaseApp = initializeApp({
   measurementId: process.env.MEASUREMENT_ID,
 });
 
-export const db = getFirestore();
+export const db = getFirestore(firebaseApp);
+
+const emulatorPort = process.env.MAGLIT_FIRESTORE_EMULATOR_PORT;
+if (emulatorPort) {
+  const port = Number(emulatorPort);
+  if (!firebaseApp.options.projectId?.startsWith("demo-") ||
+      !Number.isInteger(port) || port < 1 || port > 65535) {
+    throw new Error("The Firestore emulator requires a demo project and a local port");
+  }
+  connectFirestoreEmulator(db, "127.0.0.1", port);
+}

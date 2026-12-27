@@ -1,5 +1,5 @@
 import ScrollingCards from "./bottom-sidebar/ScrollingCards";
-import GridLoader from "react-spinners/GridLoader";
+import { GridLoader } from "react-spinners";
 import React, { useEffect, useState } from "react";
 import { navbarState } from "../atoms/navbarAtom";
 import Navbar from "./right-sidebar/Navbar";
@@ -10,6 +10,7 @@ const Layout = ({ children }) => {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- Keep the first client render identical to the server render.
     setLoading(false);
   }, []);
 

@@ -65,7 +65,7 @@ const ScrollingCards = () => {
           rounded-xl p-2 pb-10 text-center sm:w-auto"
         >
           {links.map((link, linkIndex) => {
-            let color = Math.floor(Math.random() * colorsList.length);
+            const color = linkIndex % colorsList.length;
             return (
               <div
                 key={linkIndex}

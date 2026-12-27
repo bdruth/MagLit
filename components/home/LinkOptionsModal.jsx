@@ -4,9 +4,9 @@ import { useRecoilState } from "recoil";
 import { motion } from "framer-motion";
 import { Backdrop } from "../Backdrop";
 import React from "react";
-import { BASE_URL } from "../../utils/config";
 
 const LinkOptionsModal = ({
+  BASE_URL,
   customSlug,
   setCustomSlug,
   setLinkSettingsOpen,
